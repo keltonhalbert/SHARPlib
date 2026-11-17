@@ -63,3 +63,7 @@ __pycache__/
 .pyd
 .pytest_cache/
 src/nanobind/_version.py
+
+# agentbox sandbox manifests (.agentbox/apt-packages, tools, lockfile); kept
+# local for now
+.agentbox/
