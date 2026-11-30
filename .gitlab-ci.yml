@@ -9,6 +9,8 @@ stages:
   - security
   - build
   - test
+  - package
+  - publish
 
 sast:
   stage: security
@@ -52,3 +54,88 @@ test-linux:
     - cd ${BUILD_DIR}
     - ctest --verbose
 
+
+# Python packages for the GitLab package registry of this project.
+# GitHub is the source of truth and this project pull-mirrors it, so
+# these jobs only run when the mirror brings in a release tag
+# (v1.4.3, v1.5.0rc1, v1.1.0.post2) or a new commit on develop.
+# Development tags such as v1.5.0.dev only anchor the version
+# numbering and are not published themselves.
+.publish-rules:
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+((a|b|rc)\d+)?(\.post\d+)?$/'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+.manylinux:
+  image: quay.io/pypa/manylinux_2_28_x86_64
+  variables:
+    PY: /opt/python/cp312-cp312/bin/python
+
+# Build one wheel per Python version plus the sdist, and test each
+# wheel before anything is handed to the publish job.
+build-wheels:
+  extends: [.manylinux, .publish-rules]
+  stage: package
+  variables:
+    # setuptools_scm needs the full history and tags
+    GIT_DEPTH: 0
+    GIT_SUBMODULE_STRATEGY: recursive
+    PYTHON_TAGS: "cp310-cp310 cp311-cp311 cp312-cp312 cp313-cp313 cp314-cp314"
+  script:
+    - git config --global --add safe.directory '*'
+    - $PY -m pip install build setuptools-scm
+    # Resolve the version once, from the clean checkout, and pin it.
+    # The build regenerates the .pyi stubs in the source tree, which
+    # would otherwise mark later builds as dirty. The local segment
+    # (+g<hash>) is dropped: develop publishes as X.Y.Z.devN.
+    # Without a reachable tag setuptools_scm falls back to 0.1.devN
+    # instead of failing, so make git prove it can see one first.
+    - git describe --tags --dirty --match "v[0-9]*"
+    - VERSION=$($PY -m setuptools_scm)
+    - export SETUPTOOLS_SCM_PRETEND_VERSION="${VERSION%%+*}"
+    - echo "Packaging SHARPlib ${SETUPTOOLS_SCM_PRETEND_VERSION}"
+    - |
+      if [ -n "$CI_COMMIT_TAG" ] && [ "v${SETUPTOOLS_SCM_PRETEND_VERSION}" != "$CI_COMMIT_TAG" ]; then
+        echo "Version ${SETUPTOOLS_SCM_PRETEND_VERSION} does not match tag ${CI_COMMIT_TAG}"
+        exit 1
+      fi
+    - |
+      for tag in $PYTHON_TAGS; do
+        /opt/python/${tag}/bin/pip wheel . --no-deps -w build/wheels
+      done
+    - auditwheel repair -w dist build/wheels/*.whl
+    - $PY -m build --sdist -o dist
+    - |
+      for tag in $PYTHON_TAGS; do
+        /opt/python/${tag}/bin/python -m venv build/venv-${tag}
+        build/venv-${tag}/bin/pip install pytest pandas fastparquet dist/*-${tag}-*.whl
+        build/venv-${tag}/bin/python -m pytest tests/python
+      done
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - dist
+
+# Upload to this project's PyPI registry with the job token. The
+# registry rejects a file name it already holds, so files that are
+# already there are skipped and a re-run pipeline still passes.
+publish-registry:
+  extends: [.manylinux, .publish-rules]
+  stage: publish
+  needs: [build-wheels]
+  variables:
+    GIT_STRATEGY: none
+    REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi"
+    TWINE_USERNAME: gitlab-ci-token
+    TWINE_PASSWORD: "${CI_JOB_TOKEN}"
+  script:
+    - $PY -m pip install twine
+    - PUBLISHED=$(curl -sSL --user "${TWINE_USERNAME}:${TWINE_PASSWORD}" "${REGISTRY_URL}/simple/sharplib" || true)
+    - |
+      for file in dist/*; do
+        if echo "$PUBLISHED" | grep -qF "$(basename "$file")"; then
+          echo "Already in the registry, skipping: $file"
+        else
+          $PY -m twine upload --non-interactive --repository-url "$REGISTRY_URL" "$file"
+        fi
+      done
