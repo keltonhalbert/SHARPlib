@@ -67,3 +67,12 @@ src/nanobind/_version.py
 # agentbox sandbox manifests (.agentbox/apt-packages, tools, lockfile); kept
 # local for now
 .agentbox/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+
+# Local copies of third-party reference papers (cite by DOI instead)
+papers/
