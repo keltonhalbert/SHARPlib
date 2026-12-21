@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Build and Install SHARPlib (C++) &#8212; SHARPlib v1.5.0.dev-5-ge53a0f3 Manual</title>
+    <title>Build and Install SHARPlib (C++) &#8212; SHARPlib v1.5.0.dev-32-g81272e2 Manual</title>
   
   
   
@@ -26,24 +26,24 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=f8f0f945"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/build_install_cpp';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://keltonhalbert.github.io/SHARPlib/versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -57,8 +57,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.5.0.dev-5-ge53a0f3" />
-    <meta name="docbuild:last-update" content="Nov 30, 2026"/>
+  <meta name="docsearch:version" content="1.5.0.dev-32-g81272e2" />
+    <meta name="docbuild:last-update" content="Dec 21, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -519,6 +519,14 @@ cmake<span class="w"> </span>--install<span class="w"> </span>build
 <p>SHARPlib’s header templates and inline functions compile in your translation units, so they need the same <code class="docutils literal notranslate"><span class="pre">NO_QC</span></code> setting as the library. If you use CMake, this happens automatically. <code class="docutils literal notranslate"><span class="pre">NO_QC</span></code> is a public compile definition on the <code class="docutils literal notranslate"><span class="pre">SHARPlib</span></code> target, so any target that links <code class="docutils literal notranslate"><span class="pre">SHARPlib</span></code> (from <code class="docutils literal notranslate"><span class="pre">add_subdirectory</span></code>) or <code class="docutils literal notranslate"><span class="pre">SHARPlib::SHARPlib</span></code> (from <code class="docutils literal notranslate"><span class="pre">find_package</span></code>) inherits it.</p>
 <p>Without CMake, add <code class="docutils literal notranslate"><span class="pre">-DNO_QC</span></code> to your compiler flags if and only if the library was built with <code class="docutils literal notranslate"><span class="pre">-DNO_QC=ON</span></code>. If the two settings differ, the header code and the compiled library handle missing and NaN values differently.</p>
 </section>
+<section id="link-time-optimization">
+<span id="lto"></span><h2>Link-Time Optimization<a class="headerlink" href="#link-time-optimization" title="Link to this heading">#</a></h2>
+<p>SHARPlib’s header templates call small functions compiled in the library once per level, and only link-time optimization (LTO) can inline those calls. Release builds of the Python bindings compile everything with LTO unless you set <code class="docutils literal notranslate"><span class="pre">CMAKE_INTERPROCEDURAL_OPTIMIZATION</span></code> yourself, and they optimize for speed rather than nanobind’s default of size. A plain library build does not use LTO, so that projects linking SHARPlib can choose for themselves. To opt in, set <code class="docutils literal notranslate"><span class="pre">CMAKE_INTERPROCEDURAL_OPTIMIZATION</span></code> in your own project, either on the command line or before adding SHARPlib with <code class="docutils literal notranslate"><span class="pre">add_subdirectory</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-DCMAKE_INTERPROCEDURAL_OPTIMIZATION<span class="o">=</span>ON
+</pre></div>
+</div>
+<p>Your own code must be compiled with LTO too, since that is where the header templates compile. Setting the variable for your whole project, as above, does this. A library installed from an LTO build holds compiler-specific intermediate code rather than machine code, so link it with the same compiler that built it.</p>
+</section>
 <section id="testing-sharplib">
 <span id="testing"></span><h2>Testing SHARPlib<a class="headerlink" href="#testing-sharplib" title="Link to this heading">#</a></h2>
 <p>For unit tests, we make use of the <a class="reference external" href="https://github.com/doctest/doctest">doctest single header source library</a> found in the <code class="docutils literal notranslate"><span class="pre">tests</span></code> directory. In order to build and run the tests, execute the following commands from the project root directory:</p>
@@ -582,6 +590,7 @@ ctest<span class="w"> </span>--test-dir<span class="w"> </span>build
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clone-the-repository">Clone the Repository</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-and-installing-sharplib">Building and Installing SHARPlib</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disabling-qc-checks-no-qc">Disabling QC Checks (NO_QC)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#link-time-optimization">Link-Time Optimization</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-sharplib">Testing SHARPlib</a></li>
 </ul>
   </nav></div>
@@ -599,8 +608,8 @@ ctest<span class="w"> </span>--test-dir<span class="w"> </span>build
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -633,7 +642,7 @@ ctest<span class="w"> </span>--test-dir<span class="w"> </span>build
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
