@@ -86,9 +86,10 @@ else()
 
     ## With PIC, GCC assumes every global function can be interposed and
     ## won't inline calls between them. Clang only accepts the flag for
-    ## ELF targets and warns on Mach-O and COFF, hence the check.
+    ## ELF targets and warns on Mach-O and COFF, which CMake doesn't
+    ## count as a failed check without -Werror.
     include(CheckCXXCompilerFlag)
-    check_cxx_compiler_flag(-fno-semantic-interposition
+    check_cxx_compiler_flag("-Werror -fno-semantic-interposition"
         HAS_NO_SEMANTIC_INTERPOSITION)
     if(HAS_NO_SEMANTIC_INTERPOSITION)
         target_compile_options(SHARPlib PRIVATE -fno-semantic-interposition)
