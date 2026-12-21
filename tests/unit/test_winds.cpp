@@ -18,15 +18,17 @@ TEST_CASE("Testing wind components (u,v) operations") {
     constexpr sharp::WindComponents ne_wind = {-10.0, -10.0};
     constexpr sharp::WindComponents nw_wind = {10.0, -10.0};
 
-    CHECK(sharp::vector_angle(s_wind.u, s_wind.v) == 180.0);
-    CHECK(sharp::vector_angle(w_wind.u, w_wind.v) == 270.0);
+    // atan2 can differ by a few ULP between math libraries, so only the
+    // north wind, which is exactly zero, can be compared exactly
+    CHECK(sharp::vector_angle(s_wind.u, s_wind.v) == doctest::Approx(180.0));
+    CHECK(sharp::vector_angle(w_wind.u, w_wind.v) == doctest::Approx(270.0));
     CHECK(sharp::vector_angle(n_wind.u, n_wind.v) == 0.0);
-    CHECK(sharp::vector_angle(e_wind.u, e_wind.v) == 90.0);
+    CHECK(sharp::vector_angle(e_wind.u, e_wind.v) == doctest::Approx(90.0));
 
-    CHECK(sharp::vector_angle(sw_wind.u, sw_wind.v) == 225.0);
-    CHECK(sharp::vector_angle(se_wind.u, se_wind.v) == 135.0);
-    CHECK(sharp::vector_angle(ne_wind.u, ne_wind.v) == 45.0);
-    CHECK(sharp::vector_angle(nw_wind.u, nw_wind.v) == 315.0);
+    CHECK(sharp::vector_angle(sw_wind.u, sw_wind.v) == doctest::Approx(225.0));
+    CHECK(sharp::vector_angle(se_wind.u, se_wind.v) == doctest::Approx(135.0));
+    CHECK(sharp::vector_angle(ne_wind.u, ne_wind.v) == doctest::Approx(45.0));
+    CHECK(sharp::vector_angle(nw_wind.u, nw_wind.v) == doctest::Approx(315.0));
 
     CHECK(sharp::vector_magnitude(s_wind.u, s_wind.v) == 10.0);
     CHECK(sharp::vector_magnitude(w_wind.u, w_wind.v) == 10.0);
@@ -57,20 +59,20 @@ TEST_CASE("Testing wind components (u,v) operations") {
     CHECK(n_vect.speed == 10.0);
     CHECK(e_vect.speed == 10.0);
 
-    CHECK(s_vect.direction == 180.0);
-    CHECK(w_vect.direction == 270);
+    CHECK(s_vect.direction == doctest::Approx(180.0));
+    CHECK(w_vect.direction == doctest::Approx(270));
     CHECK(n_vect.direction == 0);
-    CHECK(e_vect.direction == 90);
+    CHECK(e_vect.direction == doctest::Approx(90));
 
     CHECK(sw_vect.speed == doctest::Approx(14.142135));
     CHECK(se_vect.speed == doctest::Approx(14.142135));
     CHECK(ne_vect.speed == doctest::Approx(14.142135));
     CHECK(nw_vect.speed == doctest::Approx(14.142135));
 
-    CHECK(sw_vect.direction == 225.0);
-    CHECK(se_vect.direction == 135.0);
-    CHECK(ne_vect.direction == 45.0);
-    CHECK(nw_vect.direction == 315.0);
+    CHECK(sw_vect.direction == doctest::Approx(225.0));
+    CHECK(se_vect.direction == doctest::Approx(135.0));
+    CHECK(ne_vect.direction == doctest::Approx(45.0));
+    CHECK(nw_vect.direction == doctest::Approx(315.0));
 }
 
 TEST_CASE("Testing vector (speed, direction) operations") {
