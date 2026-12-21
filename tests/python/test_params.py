@@ -392,6 +392,21 @@ def test_convective_temperature():
     assert (cnvtv_tmpk == pytest.approx(304.65, abs=0.5))
 
 
+def test_convective_temperature_cinh_thresh():
+    lifter = parcel.lifter_cm1()
+    lifter.ma_type = thermo.adiabat.pseudo_liq
+    cnvtv_tmpk = params.convective_temperature(
+        lifter,
+        snd_data["pres"],
+        snd_data["hght"],
+        snd_data["tmpk"],
+        snd_data["vtmp"],
+        snd_data["mixr"],
+        cinh_thresh=-50.0
+    )
+    assert (cnvtv_tmpk == pytest.approx(301.47, abs=0.5))
+
+
 def test_precipitable_water():
     plyr = layer.PressureLayer(snd_data["pres"][0], 40000.0)
     pwat = params.precipitable_water(plyr, snd_data["pres"], snd_data["mixr"])
