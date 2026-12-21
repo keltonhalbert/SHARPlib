@@ -75,7 +75,7 @@ Without CMake, add ``-DNO_QC`` to your compiler flags if and only if the library
 
 Link-Time Optimization
 ----------------------
-SHARPlib's header templates call small functions compiled in the library once per level, and only link-time optimization (LTO) can inline those calls. The Python bindings build SHARPlib with LTO. A plain library build does not, so that projects linking SHARPlib can choose for themselves. To opt in, set ``CMAKE_INTERPROCEDURAL_OPTIMIZATION`` in your own project, either on the command line or before adding SHARPlib with ``add_subdirectory``:
+SHARPlib's header templates call small functions compiled in the library once per level, and only link-time optimization (LTO) can inline those calls. Release builds of the Python bindings compile everything with LTO unless you set ``CMAKE_INTERPROCEDURAL_OPTIMIZATION`` yourself, and they optimize for speed rather than nanobind's default of size. A plain library build does not use LTO, so that projects linking SHARPlib can choose for themselves. To opt in, set ``CMAKE_INTERPROCEDURAL_OPTIMIZATION`` in your own project, either on the command line or before adding SHARPlib with ``add_subdirectory``:
 
 .. code-block:: bash
 
