@@ -22,7 +22,9 @@ include_directories(${CMAKE_SOURCE_DIR}/external/fmt/include)
 include_directories("${CMAKE_BINARY_DIR}/include")
 
 
-nanobind_add_module(calc LTO calc.cpp)
+## Build for speed rather than nanobind's default -Os. LTO comes from the
+## top-level CMakeLists, not nanobind's LTO option, so SHARPlib gets it too.
+nanobind_add_module(calc NOMINSIZE calc.cpp)
 target_link_libraries(calc PRIVATE SHARPlib)
 target_compile_definitions(calc PRIVATE FMT_HEADER_ONLY)
 if (MSVC) # For MSVC (cl) compiler
@@ -33,6 +35,12 @@ if (MSVC) # For MSVC (cl) compiler
 endif()
 set_target_properties(calc PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/nwsspc/sharp"
+)
+
+## After LTO inlining at -O3, GCC cannot bound fmt's backwards digit
+## writes and warns falsely; fmt suppresses the same warning elsewhere.
+target_link_options(calc PRIVATE
+    $<$<CXX_COMPILER_ID:GNU>:-Wno-stringop-overflow>
 )
 
 if(NOT DEFINED ENV{CONDA_BUILD})

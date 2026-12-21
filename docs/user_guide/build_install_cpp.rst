@@ -71,6 +71,18 @@ SHARPlib's header templates and inline functions compile in your translation uni
 
 Without CMake, add ``-DNO_QC`` to your compiler flags if and only if the library was built with ``-DNO_QC=ON``. If the two settings differ, the header code and the compiled library handle missing and NaN values differently.
 
+.. _lto:
+
+Link-Time Optimization
+----------------------
+SHARPlib's header templates call small functions compiled in the library once per level, and only link-time optimization (LTO) can inline those calls. Release builds of the Python bindings compile everything with LTO unless you set ``CMAKE_INTERPROCEDURAL_OPTIMIZATION`` yourself, and they optimize for speed rather than nanobind's default of size. A plain library build does not use LTO, so that projects linking SHARPlib can choose for themselves. To opt in, set ``CMAKE_INTERPROCEDURAL_OPTIMIZATION`` in your own project, either on the command line or before adding SHARPlib with ``add_subdirectory``:
+
+.. code-block:: bash
+
+   cmake -B build . -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+
+Your own code must be compiled with LTO too, since that is where the header templates compile. Setting the variable for your whole project, as above, does this. A library installed from an LTO build holds compiler-specific intermediate code rather than machine code, so link it with the same compiler that built it.
+
 .. _testing:
 
 Testing SHARPlib

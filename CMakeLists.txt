@@ -32,6 +32,21 @@ option(WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+## The Python bindings build every target with LTO in optimized builds so
+## that calc can inline SHARPlib's functions. Mixing LTO and non-LTO targets
+## breaks Clang links, so it is all or nothing. Setting
+## CMAKE_INTERPROCEDURAL_OPTIMIZATION yourself overrides this.
+if(BUILD_PYBIND AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT HAS_IPO)
+    if(HAS_IPO)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON)
+    else()
+        message(STATUS "LTO is not supported, building without it")
+    endif()
+endif()
+
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS 
     "src/SHARPlib/*.cpp" 
 )
