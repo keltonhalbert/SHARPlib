@@ -66,7 +66,17 @@ else()
         $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>
         $<$<CONFIG:Release>:-ftree-vectorize -funroll-loops>
     )
-    
+
+    ## With PIC, GCC assumes every global function can be interposed and
+    ## won't inline calls between them. Clang only accepts the flag for
+    ## ELF targets and warns on Mach-O and COFF, hence the check.
+    include(CheckCXXCompilerFlag)
+    check_cxx_compiler_flag(-fno-semantic-interposition
+        HAS_NO_SEMANTIC_INTERPOSITION)
+    if(HAS_NO_SEMANTIC_INTERPOSITION)
+        target_compile_options(SHARPlib PRIVATE -fno-semantic-interposition)
+    endif()
+
     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|IntelLLVM")
         target_compile_options(SHARPlib PRIVATE -ffp-model=precise)
     endif()
