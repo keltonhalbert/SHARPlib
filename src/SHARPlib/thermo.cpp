@@ -20,7 +20,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdio>
 
 namespace sharp {
 
@@ -302,11 +301,6 @@ float _solve_cm1(float& pcl_pres_next, float& pcl_pi_next, float& pcl_t_next,
             not_converged = false;
         }
         iter_count += 1;
-    }
-    if (iter_count >= max_iters) {
-        printf(
-            "WARNING: iterative solver failed to converge. "
-            "Returning best guess value.");
     }
     return pcl_theta_next;
 }
