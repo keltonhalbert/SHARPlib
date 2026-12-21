@@ -399,21 +399,15 @@ float thetae(float pressure, float temperature, float dewpoint) {
     }
 #endif
 
-    float pressure_at_lcl = MISSING;
-    float temperature_at_lcl = MISSING;
     const float mixr = mixratio(pressure, dewpoint);
     const float vappres = vapor_pressure(pressure, temperature);
-
-    // pressure_at_lcl and temperature_at_lcl are passed by reference,
-    // so the values are changed by the drylift routine
-    drylift(pressure, temperature, dewpoint, pressure_at_lcl,
-            temperature_at_lcl);
+    const float temperature_at_lcl = lcl_temperature(temperature, dewpoint);
     const float theta_lcl_dry =
         theta(pressure - vappres, temperature) *
         std::pow((temperature / temperature_at_lcl), (0.28f * mixr));
     const float thetae =
-        theta_lcl_dry * std::exp(mixr * (1.0 + 0.448 * mixr) *
-                                 (3036.0 / temperature_at_lcl - 1.78));
+        theta_lcl_dry * std::exp(mixr * (1.0f + 0.448f * mixr) *
+                                 (3036.0f / temperature_at_lcl - 1.78f));
     return thetae;
 }
 
