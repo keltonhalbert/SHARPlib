@@ -24,6 +24,7 @@ include_directories("${CMAKE_BINARY_DIR}/include")
 
 nanobind_add_module(calc LTO calc.cpp)
 target_link_libraries(calc PRIVATE SHARPlib)
+target_compile_definitions(calc PRIVATE FMT_HEADER_ONLY)
 if (MSVC) # For MSVC (cl) compiler
     # Add compile options for MSVC
     target_compile_options(calc PRIVATE

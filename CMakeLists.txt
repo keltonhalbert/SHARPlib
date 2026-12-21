@@ -38,14 +38,16 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
 
 add_library(SHARPlib ${SOURCES})
 
-target_compile_definitions(SHARPlib PUBLIC 
-    $<BUILD_INTERFACE:FMT_HEADER_ONLY>
-)
+## fmt only formats error messages inside the library, so consumers
+## don't inherit it and can bring their own version.
+target_compile_definitions(SHARPlib PRIVATE FMT_HEADER_ONLY)
 
-target_include_directories(SHARPlib PUBLIC 
+target_include_directories(SHARPlib PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/external/fmt/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+target_include_directories(SHARPlib PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/fmt/include
 )
 
 target_compile_features(SHARPlib PUBLIC cxx_std_17)
