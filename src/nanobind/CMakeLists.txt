@@ -35,6 +35,19 @@ set_target_properties(calc PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/nwsspc/sharp"
 )
 
+## calc's LTO only reaches into SHARPlib if SHARPlib is compiled with
+## it too. Plain library builds leave the choice to the consumer.
+include(CheckIPOSupported)
+check_ipo_supported(RESULT HAS_IPO)
+if(HAS_IPO)
+    set_target_properties(SHARPlib PROPERTIES
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+        INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON
+    )
+else()
+    message(STATUS "LTO is not supported, building SHARPlib without it")
+endif()
+
 if(NOT DEFINED ENV{CONDA_BUILD})
     nanobind_add_stub(
         calc_stub
