@@ -1,128 +1,33 @@
-# Agent Instructions
+# SHARPlib agent guide
 
-This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
+`README.md` covers what the library is, installation, and code style. This file holds the owner's standing rules and changes only when the owner asks. Findings go in the bead they came from, or in a comment beside the code they explain.
 
-> **Architecture in one line:** Issues live in a local Dolt database
-> (`.beads/dolt/`); cross-machine sync uses `bd dolt push/pull` (a
-> git-compatible protocol), stored under `refs/dolt/data` on your git
-> remote — separate from `refs/heads/*` where your code lives.
-> `.beads/issues.jsonl` is a passive export, not the wire protocol.
->
-> See [SYNC_CONCEPTS.md](https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md)
-> for the one-screen overview and anti-patterns (don't treat JSONL as the
-> source of truth; don't `bd import` during normal operation; don't
-> reach for third-party Dolt hosting before trying the default).
+## Build and test
 
-## Quick Reference
+The Python test dependencies are in the `SHARPlib` conda env; the base env has no pytest.
 
 ```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work atomically
-bd close <id>         # Complete work
-bd dolt push          # Push beads data to remote
+PY="$(conda info --base)/envs/SHARPlib/bin/python"
+cmake -S . -B build/py -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_PYBIND=ON -DPython_EXECUTABLE="$PY"
+cmake --build build/py --target SHARPlib_tests calc
+ctest --test-dir build/py
+PYTHONPATH=build/py/src/nanobind/Release "$PY" -m pytest
 ```
 
-## Non-Interactive Shell Commands
+- After a C++ change, also build and run `SHARPlib_tests` in two more build directories: one with `-DNO_QC=ON`, which CI doesn't cover, and one with `-DCMAKE_CXX_COMPILER=clang++`, because CI builds with GCC and Clang and warnings are errors.
+- After changing a binding's signature or docstring, build the `calc_stub` target. It rewrites the tracked `.pyi` files in `src/nanobind/nwsspc/sharp/calc/`. It also sets `__version_tuple__` from the latest git tag; if that is the only change, restore the file.
 
-**ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
+## Library rules
 
-Shell commands like `cp`, `mv`, and `rm` may be aliased to include `-i` (interactive) mode on some systems, causing the agent to hang indefinitely waiting for y/n input.
+- **Coordinates are always valid.** Height and pressure arrays never contain `MISSING` or NaN, so library code doesn't check them and tests don't feed them bad values. Do check data arrays and scalar inputs such as layer bounds, EL and LFC pressures, and query levels.
+- **NaN counts as missing.** NaN shouldn't reach the library, but QC code (`#ifndef NO_QC`) treats it like `MISSING`. `is_missing()` in `qc.h` tests for both.
+- **Empty profiles are safe.** A routine that takes a profile must not read out of bounds when `N < 1`. Where the check is cheap, return `MISSING` at function entry. Keep that check outside `NO_QC`, because it protects memory, and don't throw from the bindings instead.
+- **Headers define only templates and generic code.** Declare everything else in the header and define it in the `.cpp`. Cross-file inlining comes from LTO.
 
-**Use these forms instead:**
-```bash
-# Force overwrite without prompting
-cp -f source dest           # NOT: cp source dest
-mv -f source dest           # NOT: mv source dest
-rm -f file                  # NOT: rm file
+## Working here
 
-# For recursive operations
-rm -rf directory            # NOT: rm -r directory
-cp -rf source dest          # NOT: cp -r source dest
-```
-
-**Other commands that may prompt:**
-- `scp` - use `-o BatchMode=yes` for non-interactive
-- `ssh` - use `-o BatchMode=yes` to fail instead of prompting
-- `apt-get` - use `-y` flag
-- `brew` - use `HOMEBREW_NO_AUTO_UPDATE=1` env var
-
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:970c3bf2 -->
-## Beads Issue Tracker
-
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
-
-### Quick Reference
-
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
-```
-
-### Rules
-
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
-
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md for details and anti-patterns.
-
-## Agent Context Profiles
-
-The managed Beads block is task-tracking guidance, not permission to override repository, user, or orchestrator instructions.
-
-- **Conservative (default)**: Use `bd` for task tracking. Do not run git commits, git pushes, or Dolt remote sync unless explicitly asked. At handoff, report changed files, validation, and suggested next commands.
-- **Minimal**: Keep tool instruction files as pointers to `bd prime`; use the same conservative git policy unless active instructions say otherwise.
-- **Team-maintainer**: Only when the repository explicitly opts in, agents may close beads, run quality gates, commit, and push as part of session close. A current "do not commit" or "do not push" instruction still wins.
-
-## Session Completion
-
-This protocol applies when ending a Beads implementation workflow. It is subordinate to explicit user, repository, and orchestrator instructions.
-
-1. **File issues for remaining work** - Create beads for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **Handle git/sync by active profile**:
-   ```bash
-   # Conservative/minimal/default: report status and proposed commands; wait for approval.
-   git status
-
-   # Team-maintainer opt-in only, unless current instructions forbid it:
-   git pull --rebase
-   bd dolt push
-   git push
-   git status
-   ```
-5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
-
-**Critical rules:**
-- Explicit user or orchestrator instructions override this Beads block.
-- Do not commit or push without clear authority from the active profile or the current user request.
-- If a required sync or push is blocked, stop and report the exact command and error.
-<!-- END BEADS INTEGRATION -->
-
-<!-- BEGIN BEADS CODEX SETUP: generated by bd setup codex -->
-## Beads Issue Tracker
-
-Use Beads (`bd`) for durable task tracking in repositories that include it. Use the `beads` skill at `.agents/skills/beads/SKILL.md` (project install) or `~/.agents/skills/beads/SKILL.md` (global install) for Beads workflow guidance, then use the `bd` CLI for issue operations.
-
-### Quick Reference
-
-```bash
-bd ready                # Find available work
-bd show <id>            # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>           # Complete work
-bd prime                # Refresh Beads context
-```
-
-### Rules
-
-- Use `bd` for all task tracking; do not create markdown TODO lists.
-- Run `bd prime` when Beads context is missing or stale. Codex 0.129.0+ can load Beads context automatically through native hooks; use `/hooks` to inspect or toggle them.
-- Keep persistent project memory in Beads via `bd remember`; do not create ad hoc memory files.
-
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md for details and anti-patterns.
-<!-- END BEADS CODEX SETUP -->
+- Branch from `develop` and merge back into it. Commit and push only when asked.
+- Commit messages and PR descriptions carry no AI attribution or session trailers.
+- In a review, list the findings with a recommendation for each and wait for a go-ahead before changing code. Call out any behaviour change.
+- Physically unrealistic floating-point cases are out of scope for reviews and tests: pressure levels less than 0.01 Pa apart, signed zero, coordinate spans that overflow a float, data that interpolates to exactly -9999.
+- Track work in beads (`bd`). `.beads/PRIME.md` has the commands.
