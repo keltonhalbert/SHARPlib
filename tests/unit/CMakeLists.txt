@@ -4,7 +4,8 @@
 ## aggregated under a single build command.
 add_custom_target(SHARPlib_tests)
 
-include_directories(${CMAKE_SOURCE_DIR}/include ${DOCTEST_INCLUDE_DIR})
+include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(SYSTEM ${CMAKE_CURRENT_SOURCE_DIR}/doctest)
 
 ## Fails to compile if NO_QC stops propagating from the SHARPlib target
 add_executable(test_sharp_no_qc_propagation EXCLUDE_FROM_ALL test_no_qc_propagation.cpp)
