@@ -17,6 +17,8 @@ stages:
 include:
 - template: Security/SAST.gitlab-ci.yml
 - component: $CI_SERVER_FQDN/NWS/Operations/NCEP/SPC/ci-components/sast-report@0.2.0
+  inputs:
+    stage: security
 - component: $CI_SERVER_FQDN/NWS/Operations/NCEP/SPC/ci-components/pypi-publish@0.2.0
   inputs:
     stage: publish
