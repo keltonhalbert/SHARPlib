@@ -69,7 +69,8 @@ void bind_convective_temperature(nb::module_& mod, const char* template_doc,
 
             float cnvtv_tmpk = sharp::convective_temperature(
                 lifter, pres.data(), hght.data(), tmpk.data(), vtmpk.data(),
-                mixr.data(), pcl_vtmp.get(), pcl_buoy.get(), pres.size());
+                mixr.data(), pcl_vtmp.get(), pcl_buoy.get(), pres.size(),
+                cinh_thresh);
 
             return cnvtv_tmpk;
         },
