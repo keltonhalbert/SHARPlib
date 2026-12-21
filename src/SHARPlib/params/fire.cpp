@@ -18,7 +18,6 @@
 #include <SHARPlib/parcel.h>
 #include <SHARPlib/thermo.h>
 #include <SHARPlib/winds.h>
-#include <fmt/core.h>
 
 #include <algorithm>
 #include <cmath>
