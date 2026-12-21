@@ -412,8 +412,8 @@ float thetae(float pressure, float temperature, float dewpoint) {
         theta(pressure - vappres, temperature) *
         std::pow((temperature / temperature_at_lcl), (0.28f * mixr));
     const float thetae =
-        theta_lcl_dry * std::exp(mixr * (1.0 + 0.448 * mixr) *
-                                 (3036.0 / temperature_at_lcl - 1.78));
+        theta_lcl_dry * std::exp(mixr * (1.0f + 0.448f * mixr) *
+                                 (3036.0f / temperature_at_lcl - 1.78f));
     return thetae;
 }
 
