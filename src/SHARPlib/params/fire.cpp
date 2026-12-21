@@ -61,16 +61,16 @@ float fosberg_fire_index(float temperature, float rel_humidity,
     }
 #endif
     // m/s to mph
-    wind_speed = wind_speed * 2.237;
+    wind_speed = wind_speed * 2.237f;
     float emc =
         equilibrium_moisture_content(temperature, rel_humidity) * 100.0f;
 
     emc = emc / 30.0f;
-    const float eta = 1.0f - (2.0f * emc) + (1.5f * (std::pow(emc, 2))) -
-                      (0.5f * (std::pow(emc, 3)));
+    const float eta =
+        1.0f - (2.0f * emc) + (1.5f * emc * emc) - (0.5f * emc * emc * emc);
 
     const float fwwi =
-        eta * std::sqrt(1.0f + std::pow(wind_speed, 2)) / 0.3002f;
+        eta * std::sqrt(1.0f + wind_speed * wind_speed) / 0.3002f;
     return std::min(fwwi, 100.f);
 }
 

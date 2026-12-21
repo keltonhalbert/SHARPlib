@@ -216,7 +216,7 @@ template <typename Lifter>
         }
 
         if ((fire_pcl.cinh >= -sharp::TOL) && (fire_pcl.cape > 0) &&
-            (eql_tmpk <= 253.15)) {
+            (eql_tmpk <= 253.15f)) {
             found = true;
             candidate_pcl = fire_pcl;
             hi_step = mid_step - 1;

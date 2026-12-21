@@ -27,16 +27,16 @@ float u_component(float wind_speed, float wind_direction) {
 #ifndef NO_QC
     if ((wind_direction == MISSING) || (wind_speed == MISSING)) return MISSING;
 #endif
-    wind_direction *= (PI / 180.0);
-    return -1.0 * wind_speed * std::sin(wind_direction);
+    wind_direction *= (PI / 180.0f);
+    return -1.0f * wind_speed * std::sin(wind_direction);
 }
 
 float v_component(float wind_speed, float wind_direction) {
 #ifndef NO_QC
     if ((wind_direction == MISSING) || (wind_speed == MISSING)) return MISSING;
 #endif
-    wind_direction *= (PI / 180.0);
-    return -1.0 * wind_speed * std::cos(wind_direction);
+    wind_direction *= (PI / 180.0f);
+    return -1.0f * wind_speed * std::cos(wind_direction);
 }
 
 float vector_angle(float u_comp, float v_comp) {
@@ -46,8 +46,8 @@ float vector_angle(float u_comp, float v_comp) {
     if ((u_comp == 0) && (v_comp == 0)) return 0;
 
     float wind_direction =
-        std::atan2(-1.0 * u_comp, -1.0 * v_comp) * (180.0 / PI);
-    if (wind_direction < 0) wind_direction += 360.0;
+        std::atan2(-1.0f * u_comp, -1.0f * v_comp) * (180.0f / PI);
+    if (wind_direction < 0) wind_direction += 360.0f;
     if (wind_direction < TOL) wind_direction = 0;
     return wind_direction;
 }
@@ -85,9 +85,9 @@ WindComponents vector_to_components(float wind_speed, float wind_direction) {
     if ((wind_direction == MISSING) || (wind_speed == MISSING))
         return {MISSING, MISSING};
 #endif
-    wind_direction *= (PI / 180.0);
-    const float u_comp = -1.0 * wind_speed * std::sin(wind_direction);
-    const float v_comp = -1.0 * wind_speed * std::cos(wind_direction);
+    wind_direction *= (PI / 180.0f);
+    const float u_comp = -1.0f * wind_speed * std::sin(wind_direction);
+    const float v_comp = -1.0f * wind_speed * std::cos(wind_direction);
 
     return {u_comp, v_comp};
 }
@@ -97,9 +97,9 @@ WindComponents vector_to_components(WindVector vect) {
     if ((vect.speed == MISSING) || (vect.direction == MISSING))
         return {MISSING, MISSING};
 #endif
-    const float wind_direction = vect.direction * (PI / 180.0);
-    const float u_comp = -1.0 * vect.speed * std::sin(wind_direction);
-    const float v_comp = -1.0 * vect.speed * std::cos(wind_direction);
+    const float wind_direction = vect.direction * (PI / 180.0f);
+    const float u_comp = -1.0f * vect.speed * std::sin(wind_direction);
+    const float v_comp = -1.0f * vect.speed * std::cos(wind_direction);
 
     return {u_comp, v_comp};
 }

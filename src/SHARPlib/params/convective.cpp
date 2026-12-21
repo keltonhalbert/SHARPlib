@@ -129,7 +129,7 @@ WindComponents storm_motion_bunkers(
 #endif
     const float eql_hght_agl = eql_hght_msl - height[0];
 
-    const float mw_top = 0.65 * eql_hght_agl;
+    const float mw_top = 0.65f * eql_hght_agl;
     const float mw_depth = mw_top - eil_agl.bottom;
     if (mw_depth < 3000.0f) {
         return storm_motion_bunkers(pressure, height, u_wind, v_wind, N,
@@ -322,9 +322,9 @@ float supercell_composite_parameter(float mu_cape, float eff_srh,
     }
 #endif
 
-    if (eff_shear > 20.0) {
+    if (eff_shear > 20.0f) {
         eff_shear = 20.0;
-    } else if (eff_shear < 10.0) {
+    } else if (eff_shear < 10.0f) {
         eff_shear = 0.0;
     }
 
@@ -341,35 +341,35 @@ float significant_tornado_parameter(Parcel pcl, float lcl_hght_agl,
     float cinh_term, lcl_term, shear_term, srh_term, cape_term;
     if (std::isnan(pcl.cinh)) return 0.0;
 
-    if (pcl.cinh >= -50.0)
+    if (pcl.cinh >= -50.0f)
         cinh_term = 1.0;
-    else if (pcl.cinh < -200.0)
+    else if (pcl.cinh < -200.0f)
         cinh_term = 0.0;
     else
-        cinh_term = ((200.0 + pcl.cinh) / 150.0);
+        cinh_term = ((200.0f + pcl.cinh) / 150.0f);
 
     // units of comparisons are meters
-    if (lcl_hght_agl < 1000.0)
+    if (lcl_hght_agl < 1000.0f)
         lcl_term = 1.0;
-    else if (lcl_hght_agl > 2000.0)
+    else if (lcl_hght_agl > 2000.0f)
         lcl_term = 0.0;
     else
-        lcl_term = ((2000.0 - lcl_hght_agl) / 1000.0);
+        lcl_term = ((2000.0f - lcl_hght_agl) / 1000.0f);
 
     // units of comparisons are m/s
     if (bulk_wind_difference > 30)
         shear_term = 1.5;
-    else if (bulk_wind_difference < 12.5)
+    else if (bulk_wind_difference < 12.5f)
         shear_term = 0.0;
     else
-        shear_term = bulk_wind_difference / 20.0;
+        shear_term = bulk_wind_difference / 20.0f;
 
     if (storm_relative_helicity == MISSING)
         srh_term = 0.0;
     else
-        srh_term = storm_relative_helicity / 150.0;
+        srh_term = storm_relative_helicity / 150.0f;
 
-    cape_term = pcl.cape / 1500.0;
+    cape_term = pcl.cape / 1500.0f;
 
     float stp = cape_term * cinh_term * lcl_term * srh_term * shear_term;
     if (stp < 0) stp = 0;
@@ -491,7 +491,7 @@ float large_hail_parameter(const Parcel mu_pcl,
         srw_3_6km_vec.direction - srw_0_1km_vec.direction;
 
     const float grw_term =
-        (grw_alpha_el > 180.0) ? -10 : ((grw_alpha_el + 5.0f) / 20.0f);
+        (grw_alpha_el > 180.0f) ? -10 : ((grw_alpha_el + 5.0f) / 20.0f);
 
     const float TermB =
         ((vector_magnitude(shear_el.u, shear_el.v) - 25.0f) / 5.0f) + grw_term +
