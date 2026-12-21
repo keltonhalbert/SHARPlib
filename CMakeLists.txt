@@ -62,7 +62,7 @@ if(MSVC)
     )
 else()
     target_compile_options(SHARPlib PRIVATE
-        -Wall -Wextra -Wpedantic
+        -Wall -Wextra -Wpedantic -Wdouble-promotion
         $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>
         $<$<CONFIG:Release>:-ftree-vectorize -funroll-loops>
     )
