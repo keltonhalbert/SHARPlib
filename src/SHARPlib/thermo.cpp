@@ -400,7 +400,7 @@ float thetae(float pressure, float temperature, float dewpoint) {
 #endif
 
     const float mixr = mixratio(pressure, dewpoint);
-    const float vappres = vapor_pressure(pressure, temperature);
+    const float vappres = vapor_pressure(pressure, dewpoint);
     const float temperature_at_lcl = lcl_temperature(temperature, dewpoint);
     const float theta_lcl_dry =
         theta(pressure - vappres, temperature) *

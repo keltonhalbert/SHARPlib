@@ -379,13 +379,13 @@ def test_thetae():
     assert (thetae == constants.MISSING)
 
     thetae = thermo.thetae(99300.00, 300.0, 295.0)
-    assert (thetae == pytest.approx(351.2240295))
+    assert (thetae == pytest.approx(350.2702026))
 
     thetae = thermo.thetae(
         snd_data["pres"], snd_data["tmpk"], snd_data["dwpk"])
-    assert (thetae.min() == pytest.approx(319.05536))
-    assert (thetae.max() == pytest.approx(510.92166))
-    assert (thetae.mean() == pytest.approx(362.22058))
+    assert (thetae.min() == pytest.approx(318.58487))
+    assert (thetae.max() == pytest.approx(510.83237))
+    assert (thetae.mean() == pytest.approx(361.93015))
 
 
 def test_lapse_rate():
