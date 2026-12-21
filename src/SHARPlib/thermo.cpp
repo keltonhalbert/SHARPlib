@@ -82,9 +82,9 @@ float lcl_temperature(float temperature, float dewpoint) {
     static constexpr float c1 = 56.0f;
     static constexpr float c2 = 800.0f;
 
-    const float term_1 = 1.0 / (dewpoint - c1);
+    const float term_1 = 1.0f / (dewpoint - c1);
     const float term_2 = std::log(temperature / dewpoint) / c2;
-    return (1.0 / (term_1 + term_2)) + c1;
+    return (1.0f / (term_1 + term_2)) + c1;
 }
 
 float temperature_at_mixratio(float wv_mixratio, float pressure) {
@@ -94,7 +94,7 @@ float temperature_at_mixratio(float wv_mixratio, float pressure) {
     }
 #endif
     float es = (wv_mixratio / EPSILON) * pressure / 100.0f /
-               (1.0 + (wv_mixratio / EPSILON));
+               (1.0f + (wv_mixratio / EPSILON));
     // for extremely cold temperatures
     es = std::min(es, pressure * 0.5f);
     const float el = std::log(es);
@@ -126,7 +126,7 @@ float mixratio(float q) {
 #ifndef NO_QC
     if (q == MISSING) return MISSING;
 #endif
-    return q / (1.0 - q);
+    return q / (1.0f - q);
 }
 
 float mixratio(float pressure, float temperature) {
@@ -154,7 +154,7 @@ float specific_humidity(float rv) {
 #ifndef NO_QC
     if (rv == MISSING) return MISSING;
 #endif
-    return rv / (1.0 + rv);
+    return rv / (1.0f + rv);
 }
 
 float relative_humidity(float pressure, float temperature, float dewpoint) {
@@ -178,7 +178,7 @@ float virtual_temperature(float temperature, float rv, float rl, float ri) {
         return MISSING;
     }
 #endif
-    return (temperature * ((1.0 + (rv / EPSILON)) / (1.0 + rv + rl + ri)));
+    return (temperature * ((1.0f + (rv / EPSILON)) / (1.0f + rv + rl + ri)));
 }
 
 float saturated_lift(float pressure, float theta_sat, float converge) {
@@ -455,7 +455,7 @@ float lapse_rate(HeightLayer layer_agl, const float height[],
 
     // dT/dz, positive (definition of lapse rate), in km
     const float dz = layer_agl.top - layer_agl.bottom;
-    if (dz < 1e-6) return MISSING;
+    if (dz < 1e-6f) return MISSING;
     return ((tmpc_u - tmpc_l) / dz) * -1000.0f;
 }
 

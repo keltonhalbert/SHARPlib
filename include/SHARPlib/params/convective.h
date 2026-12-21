@@ -84,7 +84,7 @@ template <typename Lifter>
 #endif
         Parcel effpcl(pressure[k], temperature[k], dewpoint[k], LPL::MU);
         // We don't want to lift every single profile...
-        if (height[k] - sfc_hght > 4000.0) break;
+        if (height[k] - sfc_hght > 4000.0f) break;
 
         effpcl.lift_parcel(lifter, pressure, pcl_vtmpk_arr, N);
         buoyancy(pcl_vtmpk_arr, virtemp_arr, buoy_arr, N);
@@ -576,7 +576,8 @@ template <typename Lifter>
     pcl.lift_parcel(lifter, pressure, pcl_virtemp, N);
     buoyancy(pcl_virtemp, virtemp, pcl_buoyancy, N);
     pcl.cape_cinh(pressure, height, pcl_buoyancy, N);
-    if ((pcl.cape <= 0.0) || std::isnan(pcl.cinh) || (pcl.cinh < cinh_thresh)) {
+    if ((pcl.cape <= 0.0f) || std::isnan(pcl.cinh) ||
+        (pcl.cinh < cinh_thresh)) {
         return MISSING;
     }
 
@@ -590,7 +591,7 @@ template <typename Lifter>
     pcl.lift_parcel(lifter, pressure, pcl_virtemp, N);
     buoyancy(pcl_virtemp, virtemp, pcl_buoyancy, N);
     pcl.cape_cinh(pressure, height, pcl_buoyancy, N);
-    if ((pcl.cape > 0.0) && !std::isnan(pcl.cinh) &&
+    if ((pcl.cape > 0.0f) && !std::isnan(pcl.cinh) &&
         (pcl.cinh >= cinh_thresh)) {
         return tmpk_lo;
     }
@@ -603,7 +604,7 @@ template <typename Lifter>
         buoyancy(pcl_virtemp, virtemp, pcl_buoyancy, N);
         pcl.cape_cinh(pressure, height, pcl_buoyancy, N);
 
-        if ((pcl.cape > 0.0) && !std::isnan(pcl.cinh) &&
+        if ((pcl.cape > 0.0f) && !std::isnan(pcl.cinh) &&
             (pcl.cinh >= cinh_thresh)) {
             tmpk_hi = tmpk_mid;
         } else {

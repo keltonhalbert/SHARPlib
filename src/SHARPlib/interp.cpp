@@ -177,7 +177,7 @@ float find_first_pressure(const float data_val, const float pressure_arr[],
 
             const float d_norm = (data_val - val0) / (val1 - val0);
 
-            return std::pow(10, lerp(logp_bot, logp_top, d_norm));
+            return std::pow(10.0f, lerp(logp_bot, logp_top, d_norm));
         }
 
         k_start = k;
