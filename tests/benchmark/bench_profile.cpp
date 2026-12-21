@@ -29,7 +29,7 @@ struct Profile {
 /**
  * \brief Build a deterministic warm-season sounding from 0 to 16 km
  *
- * A well-mixed, moist boundary layer is saturated at 1 km beneath a
+ * A well-mixed, moist boundary layer nears saturation at 1 km beneath a
  * 7 K/km free troposphere that is isothermal above 12 km, so a
  * surface parcel has large CAPE. Pressure follows hydrostatically.
  */

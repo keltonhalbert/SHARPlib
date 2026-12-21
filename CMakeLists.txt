@@ -32,9 +32,9 @@ option(WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-## The Python bindings build every target with LTO in optimized builds so
-## that calc can inline SHARPlib's functions. Mixing LTO and non-LTO targets
-## breaks Clang links, so it is all or nothing. Setting
+## The Python bindings build every target with LTO in Release and MinSizeRel
+## so that calc can inline SHARPlib's functions. Mixing LTO and non-LTO
+## targets breaks Clang links, so it is all or nothing. Setting
 ## CMAKE_INTERPROCEDURAL_OPTIMIZATION yourself overrides this.
 if(BUILD_PYBIND AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
     include(CheckIPOSupported)
@@ -86,9 +86,10 @@ else()
 
     ## With PIC, GCC assumes every global function can be interposed and
     ## won't inline calls between them. Clang only accepts the flag for
-    ## ELF targets and warns on Mach-O and COFF, hence the check.
+    ## ELF targets and warns on Mach-O and COFF, which CMake doesn't
+    ## count as a failed check without -Werror.
     include(CheckCXXCompilerFlag)
-    check_cxx_compiler_flag(-fno-semantic-interposition
+    check_cxx_compiler_flag("-Werror -fno-semantic-interposition"
         HAS_NO_SEMANTIC_INTERPOSITION)
     if(HAS_NO_SEMANTIC_INTERPOSITION)
         target_compile_options(SHARPlib PRIVATE -fno-semantic-interposition)

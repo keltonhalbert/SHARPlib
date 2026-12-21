@@ -384,7 +384,7 @@ enum class adiabat : int {
  *  before condensation.
  *
  *  If the internal solver reaches 100 iterations without converging, it will
- *  return the last computed value and print a warning.
+ *  return the last computed value.
  *
  * \param   pressure        (Pa)
  * \param   temperature     (K)
