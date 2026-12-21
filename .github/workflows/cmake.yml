@@ -9,6 +9,11 @@ on:
   pull_request:
     branches: [ "main", "develop" ]
 
+# A newer push to the same branch cancels the run it replaces
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
@@ -33,6 +38,9 @@ jobs:
             cpp_compiler: cl 
           - os: macos-latest
             cpp_compiler: cl
+          # g++ on the macOS runners is AppleClang, same as clang++
+          - os: macos-latest
+            cpp_compiler: g++
           - os: windows-latest
             cpp_compiler: g++
           - os: windows-latest
