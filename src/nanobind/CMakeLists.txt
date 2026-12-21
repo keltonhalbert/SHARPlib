@@ -63,11 +63,13 @@ if(NOT DEFINED ENV{CONDA_BUILD})
     )
 endif()
 
-install(TARGETS calc DESTINATION nwsspc/sharp)
+## The wheel installs only this component, which leaves out the C++ library
+install(TARGETS calc DESTINATION nwsspc/sharp COMPONENT python)
 
 install(
     DIRECTORY "${CMAKE_SOURCE_DIR}/src/nanobind/nwsspc/sharp/"
     DESTINATION "nwsspc/sharp"
+    COMPONENT python
     FILES_MATCHING
         PATTERN "*.pyi"
         PATTERN "py.typed"
