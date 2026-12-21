@@ -105,6 +105,14 @@ def test_lifter_cm1():
     lifter.setup(pres, tmpk)
     assert (lifter(pres, tmpk, new_pres) == pytest.approx(302.0066833496094, abs=1e-1))
 
+def test_lifter_cm1_no_output(capfd):
+    lifter = parcel.lifter_cm1()
+    lifter.converge = -1.0
+
+    lifter.setup(100000.0, 300.0)
+    lifter(100000.0, 300.0, 50000.0)
+    assert (capfd.readouterr().out == "")
+
 def test_lifter_lut():
     lifter_wobf = parcel.lifter_wobus()
     lifter_cm1 = parcel.lifter_cm1()
