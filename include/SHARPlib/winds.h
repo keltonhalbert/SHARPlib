@@ -243,8 +243,11 @@ struct WindComponents {
  * Finds the maximum wind speed over a given sharp::PressureLayer or
  * sharp::HeightLayer, returning the vector components.
  *
+ * A sharp::HeightLayer is expected in meters above-ground-level (AGL),
+ * and the height array in meters above-mean-sea-level (MSL).
+ *
  * \param   layer       {bottom, top}
- * \param   coordinate  (pressure (Pa) or height (m AGL))
+ * \param   coordinate  (pressure (Pa) or height (m MSL))
  * \param   u_wind      (m/s)
  * \param   v_wind      (m/s)
  * \param   N           (length of arrays)
@@ -256,25 +259,20 @@ template <typename Layer>
                                       const float u_wind[],
                                       const float v_wind[],
                                       const std::ptrdiff_t N) {
+    if constexpr (layer.coord == LayerCoordinate::height) {
+        layer.bottom += coordinate[0];
+        layer.top += coordinate[0];
+    }
     LayerIndex lyr_idx = get_layer_index(layer, coordinate, N);
 
     float u_bot, u_top;
     float v_bot, v_top;
     if constexpr (layer.coord == LayerCoordinate::pressure) {
-        if (layer.bottom > coordinate[0]) layer.bottom = coordinate[0];
-        if (layer.top < coordinate[N - 1]) layer.top = coordinate[N - 1];
-
         u_bot = interp_pressure(layer.bottom, coordinate, u_wind, N);
         v_bot = interp_pressure(layer.bottom, coordinate, v_wind, N);
         u_top = interp_pressure(layer.top, coordinate, u_wind, N);
         v_top = interp_pressure(layer.top, coordinate, v_wind, N);
     } else {
-        layer.bottom += coordinate[0];
-        layer.top += coordinate[0];
-
-        if (layer.bottom < coordinate[0]) layer.bottom = coordinate[0];
-        if (layer.top > coordinate[N - 1]) layer.top = coordinate[N - 1];
-
         u_bot = interp_height(layer.bottom, coordinate, u_wind, N);
         v_bot = interp_height(layer.bottom, coordinate, v_wind, N);
         u_top = interp_height(layer.top, coordinate, u_wind, N);

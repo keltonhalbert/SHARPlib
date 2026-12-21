@@ -200,3 +200,21 @@ TEST_CASE("Testing max wind calculations") {
     CHECK(max_wind.u == 10.0f);
     CHECK(max_wind.v == 10.0f);
 }
+
+TEST_CASE("Testing max wind over a height layer on elevated terrain") {
+    constexpr int NZ = 3;
+    float hght_sfc[NZ] = {0.0f, 1000.0f, 2000.0f};
+    float hght_elev[NZ] = {1000.0f, 2000.0f, 3000.0f};
+    float u_wind[NZ] = {0.0f, 10.0f, 5.0f};
+    float v_wind[NZ] = {0.0f, 10.0f, 5.0f};
+
+    sharp::HeightLayer hlyr = {0.0f, 500.0f};
+
+    const auto max_sfc = sharp::max_wind(hlyr, hght_sfc, u_wind, v_wind, NZ);
+    const auto max_elev = sharp::max_wind(hlyr, hght_elev, u_wind, v_wind, NZ);
+
+    CHECK(max_sfc.u == 5.0f);
+    CHECK(max_sfc.v == 5.0f);
+    CHECK(max_elev.u == max_sfc.u);
+    CHECK(max_elev.v == max_sfc.v);
+}
