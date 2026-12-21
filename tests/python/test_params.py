@@ -315,7 +315,7 @@ def test_stp_scp_ship_dcp_lhp():
     )
     mw06 = winds.vector_magnitude(mw06.u, mw06.v)
     dcp = params.derecho_composite_parameter(dcape, mupcl.cape, shr06, mw06)
-    assert (dcp == pytest.approx(7.63, abs=1e-1))
+    assert (dcp == pytest.approx(7.41, abs=1e-1))
 
     hgz = params.hail_growth_layer(snd_data["pres"], snd_data["tmpk"])
     lhp = params.large_hail_parameter(

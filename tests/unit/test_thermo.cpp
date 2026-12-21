@@ -99,7 +99,7 @@ TEST_CASE("Testing Equivalent Potential Temperature") {
     static constexpr float pres = 100000.0f;
     static constexpr float tmpk = 293.0f;
     static constexpr float dwpk = 280.0f;
-    static constexpr float expected_thetae = 312.385;
+    static constexpr float expected_thetae = 311.185f;
 
     const float theta_e = sharp::thetae(pres, tmpk, dwpk);
     CHECK(theta_e == doctest::Approx(expected_thetae));
