@@ -66,3 +66,6 @@
 # - github.token    → use GITHUB_TOKEN env var instead
 
 sync.remote: "git+ssh://git@github.com/keltonhalbert/SHARPlib.git"
+prime:
+    max-memories: 10
+    max-memory-chars: 7000
