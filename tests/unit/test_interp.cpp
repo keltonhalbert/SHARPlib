@@ -7,8 +7,11 @@
 
 #include "doctest.h"
 
+#ifndef NO_QC
 constexpr float infval = std::numeric_limits<float>::infinity();
 constexpr float nanval = std::numeric_limits<float>::quiet_NaN();
+#endif
+
 TEST_CASE("Testing lerp (float)") {
     CHECK(sharp::lerp(10.0f, 20.0f, 0.f) == 10.0f);
     CHECK(sharp::lerp(10.0f, 20.0f, 1.f) == 20.0f);
